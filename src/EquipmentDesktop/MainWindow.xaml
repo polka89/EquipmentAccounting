@@ -29,8 +29,23 @@
                         <Button Content="Удалить" Click="Delete_Click" />
                         <Button Content="Обновить" Click="Refresh_Click" />
                     </StackPanel>
-                    <DataGrid x:Name="EquipmentGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
-                              CanUserAddRows="False" SelectionMode="Single" SelectionUnit="FullRow" />
+                    <ListView x:Name="EquipmentListView" Grid.Row="2" SelectionMode="Single">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Инвентарный номер" DisplayMemberBinding="{Binding InventoryNumber}" Width="130" />
+                                <GridViewColumn Header="CRC32" DisplayMemberBinding="{Binding Crc32}" Width="95" />
+                                <GridViewColumn Header="Тип" DisplayMemberBinding="{Binding Type}" Width="100" />
+                                <GridViewColumn Header="Модель" DisplayMemberBinding="{Binding Model}" Width="125" />
+                                <GridViewColumn Header="Serial number" DisplayMemberBinding="{Binding SerialNumber}" Width="125" />
+                                <GridViewColumn Header="Дата покупки" DisplayMemberBinding="{Binding PurchaseDate}" Width="105" />
+                                <GridViewColumn Header="Гарантия, мес." DisplayMemberBinding="{Binding WarrantyMonths}" Width="95" />
+                                <GridViewColumn Header="Стоимость" DisplayMemberBinding="{Binding Cost}" Width="90" />
+                                <GridViewColumn Header="Состояние" DisplayMemberBinding="{Binding Condition}" Width="100" />
+                                <GridViewColumn Header="Сотрудник" DisplayMemberBinding="{Binding AssignedEmployee}" Width="120" />
+                                <GridViewColumn Header="Подразделение" DisplayMemberBinding="{Binding Department}" Width="120" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
                     <TextBlock x:Name="StatusText" Grid.Row="3" Margin="4,8" Foreground="DimGray" />
                 </Grid>
             </TabItem>
@@ -51,17 +66,19 @@
                             <Button Content="Обновить историю" Click="RefreshHistory_Click" />
                         </WrapPanel>
                     </GroupBox>
-                    <DataGrid x:Name="HistoryGrid" Grid.Row="1" Margin="0,8" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="№" Binding="{Binding Id}" />
-                            <DataGridTextColumn Header="Инвентарный номер" Binding="{Binding InventoryNumber}" />
-                            <DataGridTextColumn Header="Сотрудник до" Binding="{Binding FromEmployeeId}" />
-                            <DataGridTextColumn Header="Сотрудник после" Binding="{Binding ToEmployeeId}" />
-                            <DataGridTextColumn Header="Подразделение до" Binding="{Binding FromDepartment}" />
-                            <DataGridTextColumn Header="Подразделение после" Binding="{Binding ToDepartment}" />
-                            <DataGridTextColumn Header="Время UTC" Binding="{Binding MovedAtUtc, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" />
-                        </DataGrid.Columns>
-                    </DataGrid>
+                    <ListView x:Name="HistoryListView" Grid.Row="1" Margin="0,8">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="№" DisplayMemberBinding="{Binding Id}" Width="55" />
+                                <GridViewColumn Header="Инвентарный номер" DisplayMemberBinding="{Binding InventoryNumber}" Width="145" />
+                                <GridViewColumn Header="Сотрудник до" DisplayMemberBinding="{Binding FromEmployee}" Width="130" />
+                                <GridViewColumn Header="Сотрудник после" DisplayMemberBinding="{Binding ToEmployee}" Width="130" />
+                                <GridViewColumn Header="Подразделение до" DisplayMemberBinding="{Binding FromDepartment}" Width="140" />
+                                <GridViewColumn Header="Подразделение после" DisplayMemberBinding="{Binding ToDepartment}" Width="140" />
+                                <GridViewColumn Header="Время UTC" DisplayMemberBinding="{Binding MovedAtUtc}" Width="145" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
                     <GroupBox Grid.Row="2" Header="Отчёты" Padding="8">
                         <WrapPanel VerticalAlignment="Center">
                             <ComboBox x:Name="ReportTypeBox" Width="250" SelectionChanged="ReportTypeBox_SelectionChanged">
@@ -74,7 +91,46 @@
                             <Button Content="Экспорт CSV" Click="ExportCsv_Click" />
                         </WrapPanel>
                     </GroupBox>
-                    <DataGrid x:Name="ReportGrid" Grid.Row="3" Margin="0,8" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" />
+                    <ListView x:Name="ReportListView" Grid.Row="3" Margin="0,8">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Инвентарный номер" DisplayMemberBinding="{Binding InventoryNumber}" Width="140" />
+                                <GridViewColumn Header="CRC32" DisplayMemberBinding="{Binding Crc32}" Width="95" />
+                                <GridViewColumn Header="Тип" DisplayMemberBinding="{Binding Type}" Width="105" />
+                                <GridViewColumn Header="Модель" DisplayMemberBinding="{Binding Model}" Width="135" />
+                                <GridViewColumn Header="Serial number" DisplayMemberBinding="{Binding SerialNumber}" Width="130" />
+                                <GridViewColumn Header="Дата покупки" DisplayMemberBinding="{Binding PurchaseDate}" Width="105" />
+                                <GridViewColumn Header="Гарантия, мес." DisplayMemberBinding="{Binding WarrantyMonths}" Width="95" />
+                                <GridViewColumn Header="Стоимость" DisplayMemberBinding="{Binding Cost}" Width="90" />
+                                <GridViewColumn Header="Состояние" DisplayMemberBinding="{Binding Condition}" Width="100" />
+                                <GridViewColumn Header="Сотрудник" DisplayMemberBinding="{Binding AssignedEmployee}" Width="120" />
+                                <GridViewColumn Header="Подразделение" DisplayMemberBinding="{Binding Department}" Width="120" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Сотрудники" Selected="EmployeesTab_Selected">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,2,0,6">
+                        <Button Content="Добавить" Click="AddEmployee_Click" />
+                        <Button Content="Редактировать" Click="EditEmployee_Click" />
+                        <Button Content="Удалить" Click="DeleteEmployee_Click" />
+                        <Button Content="Обновить" Click="RefreshEmployees_Click" />
+                    </StackPanel>
+                    <ListView x:Name="EmployeeListView" Grid.Row="1" SelectionMode="Single">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Сотрудник" DisplayMemberBinding="{Binding DisplayName}" Width="240" />
+                                <GridViewColumn Header="Подразделение" DisplayMemberBinding="{Binding Department}" Width="240" />
+                                <GridViewColumn Header="Должность" DisplayMemberBinding="{Binding Position}" Width="300" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
                 </Grid>
             </TabItem>
         </TabControl>

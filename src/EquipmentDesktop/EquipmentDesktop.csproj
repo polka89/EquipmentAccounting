@@ -7,21 +7,16 @@
     <PlatformTarget>x64</PlatformTarget>
     <RootNamespace>EquipmentAccounting.Desktop</RootNamespace>
     <AssemblyName>EquipmentDesktop</AssemblyName>
-    <NativeProjectDirectory>$(MSBuildProjectDirectory)\..\..\native\EquipmentNative</NativeProjectDirectory>
-    <NativeBuildDirectory>$(NativeProjectDirectory)\build</NativeBuildDirectory>
-    <NativeLibraryPath>$(NativeBuildDirectory)\bin\$(Configuration)\EquipmentNative.dll</NativeLibraryPath>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\EquipmentCore\EquipmentCore.csproj" />
   </ItemGroup>
-  <Target Name="BuildEquipmentNative" BeforeTargets="PrepareForBuild">
-    <Error Condition="!Exists('$(NativeProjectDirectory)\CMakeLists.txt')" Text="Не найден проект EquipmentNative." />
-    <Exec Command="cmake -S &quot;$(NativeProjectDirectory)&quot; -B &quot;$(NativeBuildDirectory)&quot; -A x64" />
-    <Exec Command="cmake --build &quot;$(NativeBuildDirectory)&quot; --config $(Configuration)" />
-  </Target>
-  <Target Name="CopyEquipmentNative" AfterTargets="Build;Publish">
-    <Error Condition="!Exists('$(NativeLibraryPath)')" Text="Не найдена собранная EquipmentNative.dll по пути $(NativeLibraryPath). Установите CMake и C++ build tools." />
-    <Copy SourceFiles="$(NativeLibraryPath)" DestinationFiles="$(OutDir)EquipmentNative.dll" />
-    <Copy SourceFiles="$(NativeLibraryPath)" DestinationFiles="$(PublishDir)EquipmentNative.dll" Condition="'$(PublishDir)' != ''" />
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="BuildOptionalEquipmentNative" BeforeTargets="Build">
+    <Exec Command="cmake -S &quot;$(MSBuildProjectDirectory)\..\..\native\EquipmentNative&quot; -B &quot;$(MSBuildProjectDirectory)\..\..\native\EquipmentNative\build&quot; -A x64" ContinueOnError="WarnAndContinue" />
+    <Exec Command="cmake --build &quot;$(MSBuildProjectDirectory)\..\..\native\EquipmentNative\build&quot; --config $(Configuration)" ContinueOnError="WarnAndContinue" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\..\native\EquipmentNative\build\bin\$(Configuration)\EquipmentNative.dll" DestinationFolder="$(OutDir)" Condition="Exists('$(MSBuildProjectDirectory)\..\..\native\EquipmentNative\build\bin\$(Configuration)\EquipmentNative.dll')" />
   </Target>
 </Project>

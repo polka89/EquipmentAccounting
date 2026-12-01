@@ -42,7 +42,7 @@ public sealed class NativeCrcService
             for (int bit = 0; bit < 8; bit++)
             {
                 uint mask = 0U - (crc & 1U);
-                crc = (crc >> 1U) ^ (0xEDB88320U & mask);
+                crc = (crc >> (int)1U) ^ (0xEDB88320U & mask);
             }
         }
         return crc ^ 0xFFFFFFFFU;

@@ -11,4 +11,7 @@ public sealed class Employee
 
     /// <summary>Подразделение сотрудника.</summary>
     public string Department { get; set; } = string.Empty;
+
+    /// <summary>Должность сотрудника.</summary>
+    public string Position { get; set; } = string.Empty;
 }

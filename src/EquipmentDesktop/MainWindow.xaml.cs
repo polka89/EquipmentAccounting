@@ -11,10 +11,10 @@ using Microsoft.Win32;
 
 namespace EquipmentAccounting.Desktop;
 
-/// <summary>Главное окно картотеки, закреплений и отчётов.</summary>
+/// <summary>Главное окно картотеки, сотрудников, закреплений и отчётов.</summary>
 public partial class MainWindow : Window
 {
-    private readonly DatabaseService _database;
+    private readonly DatabaseService _database = new();
     private readonly ValidationService _validation = new();
     private readonly NativeCrcService _crcService = new();
     private readonly ObservableCollection<EquipmentGridRow> _equipmentRows = [];
@@ -25,39 +25,14 @@ public partial class MainWindow : Window
     private IReadOnlyList<EquipmentGridRow> _lastReport = [];
     private bool _reportGenerated;
 
-    /// <summary>Создаёт главное окно и выбирает локальный файл базы данных.</summary>
+    /// <summary>Создаёт окно и настраивает представления списков.</summary>
     public MainWindow()
     {
         InitializeComponent();
-        string dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EquipmentAccounting");
-        Directory.CreateDirectory(dataDirectory);
-        _database = new DatabaseService(Path.Combine(dataDirectory, "equipment.db"));
-        EquipmentGrid.Columns.Add(TextColumn("Инвентарный номер", nameof(EquipmentGridRow.InventoryNumber), 130));
-        EquipmentGrid.Columns.Add(TextColumn("CRC32", nameof(EquipmentGridRow.Crc32), 100));
-        EquipmentGrid.Columns.Add(TextColumn("Тип", nameof(EquipmentGridRow.Type), 105));
-        EquipmentGrid.Columns.Add(TextColumn("Модель", nameof(EquipmentGridRow.Model), 130));
-        EquipmentGrid.Columns.Add(TextColumn("Serial number", nameof(EquipmentGridRow.SerialNumber), 130));
-        EquipmentGrid.Columns.Add(TextColumn("Дата покупки", nameof(EquipmentGridRow.PurchaseDate), 110));
-        EquipmentGrid.Columns.Add(TextColumn("Гарантия, мес.", nameof(EquipmentGridRow.WarrantyMonths), 100));
-        EquipmentGrid.Columns.Add(TextColumn("Стоимость", nameof(EquipmentGridRow.Cost), 100));
-        EquipmentGrid.Columns.Add(TextColumn("Состояние", nameof(EquipmentGridRow.Condition), 100));
-        EquipmentGrid.Columns.Add(TextColumn("Сотрудник", nameof(EquipmentGridRow.AssignedEmployee), 130));
-        EquipmentGrid.Columns.Add(TextColumn("Подразделение", nameof(EquipmentGridRow.Department), 130));
-        ReportGrid.Columns.Add(TextColumn("Инвентарный номер", nameof(EquipmentGridRow.InventoryNumber), 140));
-        ReportGrid.Columns.Add(TextColumn("Тип", nameof(EquipmentGridRow.Type), 110));
-        ReportGrid.Columns.Add(TextColumn("Модель", nameof(EquipmentGridRow.Model), 150));
-        ReportGrid.Columns.Add(TextColumn("Serial number", nameof(EquipmentGridRow.SerialNumber), 150));
-        ReportGrid.Columns.Add(TextColumn("CRC32", nameof(EquipmentGridRow.Crc32), 100));
-        ReportGrid.Columns.Add(TextColumn("Дата покупки", nameof(EquipmentGridRow.PurchaseDate), 120));
-        ReportGrid.Columns.Add(TextColumn("Гарантия, мес.", nameof(EquipmentGridRow.WarrantyMonths), 100));
-        ReportGrid.Columns.Add(TextColumn("Стоимость", nameof(EquipmentGridRow.Cost), 100));
-        ReportGrid.Columns.Add(TextColumn("Состояние", nameof(EquipmentGridRow.Condition), 100));
-        ReportGrid.Columns.Add(TextColumn("Сотрудник", nameof(EquipmentGridRow.AssignedEmployee), 140));
-        ReportGrid.Columns.Add(TextColumn("Подразделение", nameof(EquipmentGridRow.Department), 140));
         _equipmentView = CollectionViewSource.GetDefaultView(_equipmentRows);
         _equipmentView.Filter = MatchesEquipmentFilters;
-        EquipmentGrid.ItemsSource = _equipmentView;
-        ReportGrid.ItemsSource = _reportRows;
+        EquipmentListView.ItemsSource = _equipmentView;
+        ReportListView.ItemsSource = _reportRows;
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -65,40 +40,12 @@ public partial class MainWindow : Window
         try
         {
             await _database.InitializeAsync();
-            await SeedDatabaseIfEmptyAsync();
             await RefreshDataAsync();
         }
         catch (Exception exception)
         {
-            MessageBox.Show(this, $"Не удалось загрузить базу данных или CRC32-библиотеку.\n{exception.Message}", "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, $"Не удалось подключиться к SQL Server LocalDB или создать схему.\n{exception.Message}", "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error);
         }
-    }
-
-    private async Task SeedDatabaseIfEmptyAsync()
-    {
-        if ((await _database.GetAllEquipmentAsync()).Count > 0) return;
-
-        var seedEmployees = new[]
-        {
-            new Employee { DisplayName = "Сотрудник 01", Department = "ИТ" },
-            new Employee { DisplayName = "Сотрудник 02", Department = "Бухгалтерия" },
-            new Employee { DisplayName = "Сотрудник 03", Department = "Отдел продаж" },
-            new Employee { DisplayName = "Сотрудник 04", Department = "ИТ" }
-        };
-        var employeeIds = new List<int>();
-        foreach (Employee employee in seedEmployees) employeeIds.Add(await _database.AddEmployeeAsync(employee));
-
-        DateTime today = DateTime.Today;
-        var seedItems = new[]
-        {
-            new EquipmentItem { InventoryNumber = "EQ-0001", Type = "Ноутбук", Model = "Model A 14", SerialNumber = "DEMO-LAP-001", PurchaseDate = today.AddMonths(-8), WarrantyMonths = 24, Cost = 78000m, Condition = "Исправно", Department = "ИТ" },
-            new EquipmentItem { InventoryNumber = "EQ-0002", Type = "Монитор", Model = "Model M 24", SerialNumber = "DEMO-MON-002", PurchaseDate = today.AddMonths(-30), WarrantyMonths = 24, Cost = 18500m, Condition = "Исправно", Department = "Бухгалтерия" },
-            new EquipmentItem { InventoryNumber = "EQ-0003", Type = "Системный блок", Model = "Model S 500", SerialNumber = "DEMO-PC-003", PurchaseDate = today.AddMonths(-4), WarrantyMonths = 36, Cost = 92000m, Condition = "Исправно", Department = "Отдел продаж" },
-            new EquipmentItem { InventoryNumber = "EQ-0004", Type = "Клавиатура", Model = "Model K 100", SerialNumber = "DEMO-KEY-004", PurchaseDate = today.AddMonths(-18), WarrantyMonths = 12, Cost = 4200m, Condition = "Требует осмотра", Department = "ИТ" }
-        };
-        foreach (EquipmentItem item in seedItems) await _database.AddEquipmentAsync(item);
-        await _database.SetEquipmentAssignmentAsync(seedItems[0].InventoryNumber, employeeIds[0]);
-        await _database.SetEquipmentAssignmentAsync(seedItems[1].InventoryNumber, employeeIds[1]);
     }
 
     private async Task RefreshDataAsync()
@@ -117,10 +64,12 @@ public partial class MainWindow : Window
         AssignmentEquipmentBox.ItemsSource = _equipment;
         if (AssignmentEquipmentBox.SelectedIndex < 0 && _equipment.Count > 0) AssignmentEquipmentBox.SelectedIndex = 0;
         EmployeeBox.ItemsSource = _employees;
-        ReportDepartmentBox.ItemsSource = _equipment.Select(item => item.Department).Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(value => value).ToArray();
+        ReportDepartmentBox.ItemsSource = _equipment.Select(item => item.Department)
+            .Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(value => value).ToArray();
         if (ReportDepartmentBox.SelectedIndex < 0 && ReportDepartmentBox.Items.Count > 0) ReportDepartmentBox.SelectedIndex = 0;
+        EmployeeListView.ItemsSource = _employees;
         ApplyFilters();
-        StatusText.Text = $"Записей: {_equipment.Count}. База: локальное хранилище приложения.";
+        StatusText.Text = $"Записей: {_equipment.Count}. SQL Server: {_database.DatabaseName}.";
         await RefreshHistoryAsync();
     }
 
@@ -128,10 +77,11 @@ public partial class MainWindow : Window
     {
         IReadOnlyList<MovementHistory> movements = await _database.GetMovementHistoryAsync();
         var names = _employees.ToDictionary(employee => employee.Id, employee => employee.DisplayName);
-        HistoryGrid.ItemsSource = movements.Select(movement => new MovementGridRow(
+        HistoryListView.ItemsSource = movements.Select(movement => new MovementGridRow(
             movement.Id, movement.InventoryNumber,
             FormatEmployee(movement.FromEmployeeId, names), FormatEmployee(movement.ToEmployeeId, names),
-            movement.FromDepartment, movement.ToDepartment, movement.MovedAtUtc)).ToArray();
+            movement.FromDepartment, movement.ToDepartment,
+            movement.MovedAtUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture))).ToArray();
     }
 
     private static string FormatEmployee(int? id, IReadOnlyDictionary<int, string> names)
@@ -150,7 +100,7 @@ public partial class MainWindow : Window
             await _database.AddEquipmentAsync(item);
             await RefreshDataAsync();
         }
-        catch (Exception exception) when (exception is ArgumentException or Microsoft.Data.Sqlite.SqliteException)
+        catch (Exception exception) when (exception is ArgumentException or Microsoft.Data.SqlClient.SqlException)
         {
             MessageBox.Show(this, exception.Message, "Не удалось добавить запись", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -158,7 +108,7 @@ public partial class MainWindow : Window
 
     private async void Edit_Click(object sender, RoutedEventArgs e)
     {
-        if (EquipmentGrid.SelectedItem is not EquipmentGridRow row)
+        if (EquipmentListView.SelectedItem is not EquipmentGridRow row)
         {
             MessageBox.Show(this, "Выберите запись для изменения.", "Картотека", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -171,7 +121,7 @@ public partial class MainWindow : Window
             await _database.UpdateEquipmentAsync(item);
             await RefreshDataAsync();
         }
-        catch (Exception exception) when (exception is ArgumentException or Microsoft.Data.Sqlite.SqliteException)
+        catch (Exception exception) when (exception is ArgumentException or Microsoft.Data.SqlClient.SqlException)
         {
             MessageBox.Show(this, exception.Message, "Не удалось изменить запись", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -179,7 +129,7 @@ public partial class MainWindow : Window
 
     private async void Delete_Click(object sender, RoutedEventArgs e)
     {
-        if (EquipmentGrid.SelectedItem is not EquipmentGridRow row)
+        if (EquipmentListView.SelectedItem is not EquipmentGridRow row)
         {
             MessageBox.Show(this, "Выберите запись для удаления.", "Картотека", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -193,6 +143,10 @@ public partial class MainWindow : Window
         catch (InvalidOperationException exception)
         {
             MessageBox.Show(this, exception.Message, "Удаление запрещено", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        catch (Microsoft.Data.SqlClient.SqlException exception)
+        {
+            MessageBox.Show(this, $"Не удалось удалить карточку: {exception.Message}", "Ошибка базы данных", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -208,9 +162,9 @@ public partial class MainWindow : Window
     {
         if (_equipmentView is null || SortBox.SelectedItem is not ComboBoxItem selected) return;
         _equipmentView.SortDescriptions.Clear();
-        string property = selected.Tag?.ToString() == "purchase" ? nameof(EquipmentGridRow.PurchaseDate) : nameof(EquipmentGridRow.InventoryNumber);
-        ListSortDirection direction = selected.Tag?.ToString() == "purchase" ? ListSortDirection.Descending : ListSortDirection.Ascending;
-        _equipmentView.SortDescriptions.Add(new SortDescription(property, direction));
+        bool sortByPurchaseDate = selected.Tag?.ToString() == "purchase";
+        string property = sortByPurchaseDate ? nameof(EquipmentGridRow.PurchaseDate) : nameof(EquipmentGridRow.InventoryNumber);
+        _equipmentView.SortDescriptions.Add(new SortDescription(property, sortByPurchaseDate ? ListSortDirection.Descending : ListSortDirection.Ascending));
     }
 
     private bool MatchesEquipmentFilters(object value)
@@ -270,6 +224,84 @@ public partial class MainWindow : Window
         catch (Exception exception) { ShowOperationError(exception); }
     }
 
+    private async void EmployeesTab_Selected(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        await RefreshEmployeesAsync();
+    }
+
+    private async Task RefreshEmployeesAsync()
+    {
+        try
+        {
+            _employees = await _database.GetEmployeesAsync();
+            EmployeeListView.ItemsSource = _employees;
+            EmployeeBox.ItemsSource = _employees;
+        }
+        catch (Exception exception) { ShowOperationError(exception); }
+    }
+
+    private async Task<EmployeeEditWindow> CreateEmployeeDialogAsync(Employee? employee)
+    {
+        IReadOnlyList<string> departments = await _database.GetDepartmentsAsync();
+        IReadOnlyList<string> positions = await _database.GetPositionsAsync();
+        return new EmployeeEditWindow(employee, departments, positions) { Owner = this };
+    }
+
+    private async void AddEmployee_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            EmployeeEditWindow dialog = await CreateEmployeeDialogAsync(null);
+            if (dialog.ShowDialog() != true || dialog.Result is not Employee employee) return;
+            await _database.AddEmployeeAsync(employee);
+            await RefreshDataAsync();
+        }
+        catch (Exception exception) { ShowOperationError(exception); }
+    }
+
+    private async void EditEmployee_Click(object sender, RoutedEventArgs e)
+    {
+        if (EmployeeListView.SelectedItem is not Employee selectedEmployee)
+        {
+            MessageBox.Show(this, "Выберите сотрудника для редактирования.", "Сотрудники", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        try
+        {
+            EmployeeEditWindow dialog = await CreateEmployeeDialogAsync(selectedEmployee);
+            if (dialog.ShowDialog() != true || dialog.Result is not Employee employee) return;
+            await _database.UpdateEmployeeAsync(employee);
+            await RefreshDataAsync();
+        }
+        catch (Exception exception) { ShowOperationError(exception); }
+    }
+
+    private async void DeleteEmployee_Click(object sender, RoutedEventArgs e)
+    {
+        if (EmployeeListView.SelectedItem is not Employee employee)
+        {
+            MessageBox.Show(this, "Выберите сотрудника для удаления.", "Сотрудники", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        try
+        {
+            bool deleted = await _database.DeleteEmployeeAsync(employee.Id);
+            if (!deleted) MessageBox.Show(this, "Сотрудник не найден.", "Сотрудники", MessageBoxButton.OK, MessageBoxImage.Information);
+            await RefreshDataAsync();
+        }
+        catch (InvalidOperationException exception)
+        {
+            MessageBox.Show(this, exception.Message, "Удаление запрещено", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        catch (Microsoft.Data.SqlClient.SqlException exception)
+        {
+            MessageBox.Show(this, $"Не удалось удалить сотрудника: {exception.Message}", "Ошибка базы данных", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void RefreshEmployees_Click(object sender, RoutedEventArgs e) => await RefreshEmployeesAsync();
+
     private void ReportTypeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (ReportDepartmentBox is not null)
@@ -299,7 +331,7 @@ public partial class MainWindow : Window
     {
         if (!_reportGenerated)
         {
-            MessageBox.Show(this, "Сначала сформируйте отчёт. Текущий результат пуст.", "Экспорт отчёта", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, "Сначала сформируйте отчёт.", "Экспорт отчёта", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var dialog = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", DefaultExt = ".csv", AddExtension = true, FileName = "equipment-report.csv" };
@@ -326,13 +358,6 @@ public partial class MainWindow : Window
     }
 
     private static string EscapeCsv(string value) => $"\"{value.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
-
-    private static DataGridTextColumn TextColumn(string header, string binding, double width) => new()
-    {
-        Header = header,
-        Binding = new Binding(binding),
-        Width = new DataGridLength(width)
-    };
 
     private void ShowOperationError(Exception exception) =>
         MessageBox.Show(this, exception.Message, "Операция не выполнена", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -371,4 +396,4 @@ internal sealed class EquipmentGridRow
 }
 
 internal sealed record MovementGridRow(long Id, string InventoryNumber, string FromEmployee,
-    string ToEmployee, string FromDepartment, string ToDepartment, DateTime MovedAtUtc);
+    string ToEmployee, string FromDepartment, string ToDepartment, string MovedAtUtc);
