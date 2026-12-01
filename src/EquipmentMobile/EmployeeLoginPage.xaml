@@ -1,0 +1,14 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EquipmentAccounting.Mobile.EmployeeLoginPage"
+             Title="Мой кабинет">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="14" VerticalOptions="Center">
+            <Label Text="Мой кабинет" FontSize="30" FontAttributes="Bold" HorizontalOptions="Center" />
+            <Label Text="Выберите сотрудника, чтобы посмотреть закреплённую технику." FontSize="16" HorizontalTextAlignment="Center" />
+            <Picker x:Name="EmployeePicker" Title="Сотрудник" ItemDisplayBinding="{Binding DisplayName}" />
+            <Button Text="Войти" Clicked="LoginButton_Clicked" />
+            <Button Text="Обновить список сотрудников" Clicked="RefreshButton_Clicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
