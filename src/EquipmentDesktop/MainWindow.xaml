@@ -1,0 +1,82 @@
+<Window x:Class="EquipmentAccounting.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Учёт компьютерной техники" Height="760" Width="1320" MinHeight="620" MinWidth="1050"
+        WindowStartupLocation="CenterScreen" Loaded="Window_Loaded">
+    <Grid Margin="12">
+        <TabControl>
+            <TabItem Header="Картотека техники">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel Grid.Row="0" VerticalAlignment="Center">
+                        <TextBox x:Name="TypeFilterBox" Width="150" ToolTip="Фильтр по типу" TextChanged="Filter_TextChanged" />
+                        <TextBox x:Name="ConditionFilterBox" Width="150" ToolTip="Фильтр по состоянию" TextChanged="Filter_TextChanged" />
+                        <TextBox x:Name="DepartmentFilterBox" Width="170" ToolTip="Фильтр по подразделению" TextChanged="Filter_TextChanged" />
+                        <TextBox x:Name="SearchBox" Width="200" ToolTip="Поиск по инвентарному номеру, модели или serial number" TextChanged="Filter_TextChanged" />
+                        <ComboBox x:Name="SortBox" Width="190" SelectionChanged="SortBox_SelectionChanged">
+                            <ComboBoxItem Content="Инвентарный номер ↑" Tag="inventory" IsSelected="True" />
+                            <ComboBoxItem Content="Дата покупки ↓" Tag="purchase" />
+                        </ComboBox>
+                    </WrapPanel>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,2,0,6">
+                        <Button Content="Добавить" Click="Add_Click" />
+                        <Button Content="Изменить" Click="Edit_Click" />
+                        <Button Content="Удалить" Click="Delete_Click" />
+                        <Button Content="Обновить" Click="Refresh_Click" />
+                    </StackPanel>
+                    <DataGrid x:Name="EquipmentGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" SelectionMode="Single" SelectionUnit="FullRow" />
+                    <TextBlock x:Name="StatusText" Grid.Row="3" Margin="4,8" Foreground="DimGray" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="Закрепление и отчёты" Selected="ReportsTab_Selected">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="2*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="2*" />
+                    </Grid.RowDefinitions>
+                    <GroupBox Header="Закрепление выбранной техники" Padding="8">
+                        <WrapPanel VerticalAlignment="Center">
+                            <ComboBox x:Name="AssignmentEquipmentBox" Width="280" DisplayMemberPath="InventoryNumber" />
+                            <ComboBox x:Name="EmployeeBox" Width="240" DisplayMemberPath="DisplayName" />
+                            <Button Content="Закрепить" Click="Assign_Click" />
+                            <Button Content="Снять закрепление" Click="Unassign_Click" />
+                            <Button Content="Обновить историю" Click="RefreshHistory_Click" />
+                        </WrapPanel>
+                    </GroupBox>
+                    <DataGrid x:Name="HistoryGrid" Grid.Row="1" Margin="0,8" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№" Binding="{Binding Id}" />
+                            <DataGridTextColumn Header="Инвентарный номер" Binding="{Binding InventoryNumber}" />
+                            <DataGridTextColumn Header="Сотрудник до" Binding="{Binding FromEmployeeId}" />
+                            <DataGridTextColumn Header="Сотрудник после" Binding="{Binding ToEmployeeId}" />
+                            <DataGridTextColumn Header="Подразделение до" Binding="{Binding FromDepartment}" />
+                            <DataGridTextColumn Header="Подразделение после" Binding="{Binding ToDepartment}" />
+                            <DataGridTextColumn Header="Время UTC" Binding="{Binding MovedAtUtc, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <GroupBox Grid.Row="2" Header="Отчёты" Padding="8">
+                        <WrapPanel VerticalAlignment="Center">
+                            <ComboBox x:Name="ReportTypeBox" Width="250" SelectionChanged="ReportTypeBox_SelectionChanged">
+                                <ComboBoxItem Content="Полный перечень техники" Tag="all" IsSelected="True" />
+                                <ComboBoxItem Content="По подразделению" Tag="department" />
+                                <ComboBoxItem Content="С истёкшей гарантией" Tag="expired" />
+                            </ComboBox>
+                            <ComboBox x:Name="ReportDepartmentBox" Width="220" />
+                            <Button Content="Сформировать" Click="GenerateReport_Click" />
+                            <Button Content="Экспорт CSV" Click="ExportCsv_Click" />
+                        </WrapPanel>
+                    </GroupBox>
+                    <DataGrid x:Name="ReportGrid" Grid.Row="3" Margin="0,8" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

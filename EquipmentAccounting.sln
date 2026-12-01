@@ -4,6 +4,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EquipmentCore", "src\EquipmentCore\EquipmentCore.csproj", "{0A78B761-6CFB-4A21-A653-3EBE73BE3610}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EquipmentDesktop", "src\EquipmentDesktop\EquipmentDesktop.csproj", "{E6504C99-2117-43F8-8552-9690C2A0A3ED}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -14,5 +16,9 @@ Global
 		{0A78B761-6CFB-4A21-A653-3EBE73BE3610}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0A78B761-6CFB-4A21-A653-3EBE73BE3610}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0A78B761-6CFB-4A21-A653-3EBE73BE3610}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E6504C99-2117-43F8-8552-9690C2A0A3ED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E6504C99-2117-43F8-8552-9690C2A0A3ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E6504C99-2117-43F8-8552-9690C2A0A3ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E6504C99-2117-43F8-8552-9690C2A0A3ED}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

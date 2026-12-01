@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>EquipmentAccounting.Desktop</RootNamespace>
+    <AssemblyName>EquipmentDesktop</AssemblyName>
+    <NativeProjectDirectory>$(MSBuildProjectDirectory)\..\..\native\EquipmentNative</NativeProjectDirectory>
+    <NativeBuildDirectory>$(NativeProjectDirectory)\build</NativeBuildDirectory>
+    <NativeLibraryPath>$(NativeBuildDirectory)\bin\$(Configuration)\EquipmentNative.dll</NativeLibraryPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EquipmentCore\EquipmentCore.csproj" />
+  </ItemGroup>
+  <Target Name="BuildEquipmentNative" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(NativeProjectDirectory)\CMakeLists.txt')" Text="Не найден проект EquipmentNative." />
+    <Exec Command="cmake -S &quot;$(NativeProjectDirectory)&quot; -B &quot;$(NativeBuildDirectory)&quot; -A x64" />
+    <Exec Command="cmake --build &quot;$(NativeBuildDirectory)&quot; --config $(Configuration)" />
+  </Target>
+  <Target Name="CopyEquipmentNative" AfterTargets="Build;Publish">
+    <Error Condition="!Exists('$(NativeLibraryPath)')" Text="Не найдена собранная EquipmentNative.dll по пути $(NativeLibraryPath). Установите CMake и C++ build tools." />
+    <Copy SourceFiles="$(NativeLibraryPath)" DestinationFiles="$(OutDir)EquipmentNative.dll" />
+    <Copy SourceFiles="$(NativeLibraryPath)" DestinationFiles="$(PublishDir)EquipmentNative.dll" Condition="'$(PublishDir)' != ''" />
+  </Target>
+</Project>
