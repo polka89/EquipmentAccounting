@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(EquipmentNative LANGUAGES CXX)
+
+add_library(EquipmentNative SHARED crc32.cpp crc32.h)
+target_compile_features(EquipmentNative PRIVATE cxx_std_17)
+target_compile_definitions(EquipmentNative PRIVATE EQUIPMENT_NATIVE_EXPORTS)
+set_target_properties(EquipmentNative PROPERTIES CXX_VISIBILITY_PRESET hidden)
