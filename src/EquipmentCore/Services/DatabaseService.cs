@@ -97,7 +97,7 @@ public sealed class DatabaseService
         await using SqliteTransaction transaction = connection.BeginTransaction();
         await using SqliteCommand findEquipment = connection.CreateCommand();
         findEquipment.Transaction = (SqliteTransaction)transaction;
-        findEquipment.CommandText = "SELECT AssignedEmployeeId, Department FROM EquipmentItems WHERE InventoryNumber=$inventory;";
+        findEquipment.CommandText = DatabaseSql.SelectAssignmentAndDepartment;
         findEquipment.Parameters.AddWithValue("$inventory", inventoryNumber);
         await using SqliteDataReader itemReader = await findEquipment.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         if (!await itemReader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -190,7 +190,7 @@ public sealed class DatabaseService
     {
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT * FROM EquipmentItems WHERE InventoryNumber = $inventory;";
+        command.CommandText = DatabaseSql.SelectEquipmentByInventoryNumber;
         command.Parameters.AddWithValue("$inventory", inventoryNumber);
         await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         return await reader.ReadAsync(cancellationToken).ConfigureAwait(false) ? ReadEquipment(reader) : null;
@@ -204,7 +204,7 @@ public sealed class DatabaseService
         var items = new List<EquipmentItem>();
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT * FROM EquipmentItems ORDER BY InventoryNumber COLLATE NOCASE;";
+        command.CommandText = DatabaseSql.SelectAllEquipment;
         await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false)) items.Add(ReadEquipment(reader));
         return items;
@@ -237,12 +237,12 @@ public sealed class DatabaseService
     {
         await using SqliteConnection connection = await OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "DELETE FROM EquipmentItems WHERE InventoryNumber=$inventory AND AssignedEmployeeId IS NULL;";
+        command.CommandText = DatabaseSql.DeleteUnassignedEquipment;
         command.Parameters.AddWithValue("$inventory", inventoryNumber);
         int deleted = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         if (deleted > 0) return true;
         await using SqliteCommand check = connection.CreateCommand();
-        check.CommandText = "SELECT AssignedEmployeeId FROM EquipmentItems WHERE InventoryNumber=$inventory;";
+        check.CommandText = DatabaseSql.SelectAssignedEmployee;
         check.Parameters.AddWithValue("$inventory", inventoryNumber);
         object? assigned = await check.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
         if (assigned is not null && assigned is not DBNull)
