@@ -1,0 +1,60 @@
+# .NET and Visual Studio
+**/bin/
+**/obj/
+**/TestResults/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.tmp
+*.coverage
+*.coveragexml
+
+# NuGet
+packages/
+
+# SQLite local data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# CMake and native C++ build output
+native/EquipmentNative/build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+Makefile
+*.obj
+*.o
+*.pch
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.so
+*.dylib
+x64/
+x86/
+Debug/
+Release/
+ipch/
+
+# MAUI and Android build artifacts
+*.apk
+*.aab
+*.keystore
+*.jks
+*.xcarchive/
+artifacts/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
