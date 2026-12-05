@@ -18,7 +18,7 @@ public sealed class NativeCrcServiceTests
     {
         uint actual = _crcService.CalculateInventoryNumberCrc32(value);
 
-        Assert.Equal(expected, actual);
+        Assert.That(actual, Is.EqualTo(expected));
     }
 
     /// <summary>Возвращает одинаковый CRC32 для одинакового номера и разные суммы для разных номеров.</summary>

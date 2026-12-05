@@ -26,7 +26,7 @@
 ## Требования
 
 - Windows 10/11 и Visual Studio 2022.
-- .NET SDK, соответствующий `TargetFramework` проектов.
+- .NET 8 SDK для Core/WPF/тестов и .NET 10 SDK с MAUI workload для Android-клиента.
 - SQL Server LocalDB (`(localdb)\mssqllocaldb`) и Windows Authentication.
 - Для Android: workload .NET MAUI, Android SDK/JDK и созданный эмулятор.
 - CMake 3.20+ и C++ build tools позволяют собрать нативный модуль; их отсутствие не блокирует WPF-сборку, поскольку вызовы CMake продолжаются с предупреждением, а CRC32 имеет резервную реализацию C#.
